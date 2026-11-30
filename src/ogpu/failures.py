@@ -19,21 +19,21 @@ ERRORISH = re.compile(r"error|Error|FAIL|Traceback|fatal|assert|Killed|exception
 def excerpt(log: str, max_lines: int = 14) -> str:
     """The last traceback, or else the last error-looking lines (deduplicated), trimmed for an agent's context."""
     lines = log.splitlines()
-    tb = max((i for i, l in enumerate(lines) if l.startswith("Traceback")), default=None)
+    tb = max((i for i, ln in enumerate(lines) if ln.startswith("Traceback")), default=None)
     if tb is not None:
         block = lines[tb:]
         if len(block) > max_lines:
             block = block[:3] + ["  …"] + block[-(max_lines - 4):]
-        return "\n".join(l[:240] for l in block)
+        return "\n".join(ln[:240] for ln in block)
     hits, seen = [], set()
-    for l in reversed(lines):
-        key = l.strip()
-        if ERRORISH.search(l) and key not in seen:
+    for ln in reversed(lines):
+        key = ln.strip()
+        if ERRORISH.search(ln) and key not in seen:
             seen.add(key)
-            hits.append(l[:240])
+            hits.append(ln[:240])
             if len(hits) >= max_lines:
                 break
-    return "\n".join(reversed(hits)) or "\n".join(l[:240] for l in lines[-max_lines:])
+    return "\n".join(reversed(hits)) or "\n".join(ln[:240] for ln in lines[-max_lines:])
 
 
 def classify(status: str, exit_code: int | None, log: str, metrics: dict,
@@ -56,6 +56,6 @@ def classify(status: str, exit_code: int | None, log: str, metrics: dict,
         if pat.search(tail):
             return kind, excerpt(log)
     if metrics.get("checks") == "FAIL":
-        fails = [l for l in log.splitlines() if re.match(r"^CHECK .*: FAIL", l.strip()) or l.startswith("CHECKS:")]
+        fails = [ln for ln in log.splitlines() if re.match(r"^CHECK .*: FAIL", ln.strip()) or ln.startswith("CHECKS:")]
         return "correctness_fail", "\n".join(fails[-10:])
     return "runtime_error", excerpt(log)

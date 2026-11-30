@@ -119,7 +119,7 @@ def container_started_at():
         with open("/proc/1/stat") as f:
             ticks = int(f.read().rsplit(")", 1)[1].split()[19])
         with open("/proc/stat") as f:
-            btime = next(int(l.split()[1]) for l in f if l.startswith("btime"))
+            btime = next(int(ln.split()[1]) for ln in f if ln.startswith("btime"))
         return btime + ticks / os.sysconf("SC_CLK_TCK")
     except (OSError, ValueError, StopIteration, IndexError):
         return None

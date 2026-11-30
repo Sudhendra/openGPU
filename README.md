@@ -1,20 +1,34 @@
 # openGPU
 
-**A GPU savings engine for coding agents.**
+**An open-source GPU broker for fleets of coding agents.**
 
-`ogpu` is a CLI that coding agents (Claude Code, Codex, OpenCode) use to run experiments on cloud GPUs. It runs jobs on RunPod, Modal, a host you already have, or your own provider. Agents share a machine without disturbing each other's measurements, every run is recorded in a queryable ledger, idle machines stop themselves, and a daily budget cap limits spend.
+`ogpu` lets several coding agents (Claude Code, Codex, OpenCode) hill-climb kernels on one shared H200 without stepping on each other's timings. Every GPU job takes an exclusive lock, identical submissions are deduplicated by content hash, and every run lands in a local SQLite cost ledger. Machines come from RunPod, Modal, a host you already have, or your own provider.
 
-> **Status: alpha.** RunPod is the most exercised provider. Modal is newer; see [Known limitations](#known-limitations).
+> **Status: alpha.** Built for the Open Kernel Challenge, where agents ran 745 jobs across 21 kernel tracks on one shared H200. RunPod is the most exercised provider. Modal is newer; see [Known limitations](#known-limitations).
 
-## Features
+## Why
 
-- **No paying for idle.** An on-machine reaper stops the machine after a configurable idle period, and disks and compiled caches persist for the next job. Modal jobs bill per second and have nothing to stop.
-- **GPU fallback.** List GPU types and tiers in the order you prefer. ogpu moves down the list on capacity errors and replaces hosts that fail a real GPU allocation.
-- **Multi-fidelity runs.** Send `--fidelity correctness` jobs to a cheaper pool so the expensive GPU only times candidates that already work. `ogpu sweep` runs a whole tournament this way.
-- **Safe sharing.** GPU jobs queue behind an exclusive lock so timings never overlap. CPU jobs run in parallel at low priority, and each job runs from its own code snapshot.
+When several agents share one GPU, three things go wrong:
+
+- **Timings collide.** Two benchmarks on the same GPU slow each other down, and both agents chase noise.
+- **Work gets paid for twice.** Agents resubmit the same candidate, often at the same time.
+- **Nobody knows what was spent or tried.** Results live in scattered terminal logs.
+
+## How ogpu handles it
+
+| Problem | What ogpu does |
+|---|---|
+| Overlapping timings | **Exclusive lock.** GPU jobs queue on an exclusive `flock` on the machine and run one at a time. CPU-only jobs (compiles, `ptxas` gates) run in parallel, pinned to reserved cores at the lowest priority so they don't disturb the timed job. Each job runs from its own snapshot of the code. |
+| Duplicate work | **Content-hash dedupe.** The key is a hash of the synced files, command, image, provider and GPU types. With `--cache` or `cache = true`, a finished identical run returns its result at no cost, and an identical job already in flight is joined rather than started again. Infrastructure failures are never reused. |
+| Unknown spend | **SQLite cost ledger.** `~/.ogpu/ledger.db` records every run (agent, command, status, failure class, wall time, cost, parsed metrics) and every machine session's uptime and hourly price. `ogpu ledger` and `ogpu cost` read it, and so can any SQLite client. |
+
+Also included:
+
+- **No paying for idle.** An on-machine reaper stops the machine after a configurable idle period. Disks and compiled caches persist for the next job. Modal jobs bill per second and have nothing to stop.
 - **Budget cap.** Beyond the daily limit, new jobs are refused. Modal jobs count toward spend while still running.
-- **Opt-in result cache.** Identical runs return the earlier result for free. Infrastructure failures are never replayed.
-- **Built for agents.** One-line JSON results, classified failures with error excerpts, async `submit`/`wait`, meaningful exit codes, and a shared ledger of what has been tried.
+- **Multi-fidelity runs.** Send `--fidelity correctness` jobs to a cheaper pool so the expensive GPU only times candidates that already work. `ogpu sweep` runs a whole tournament this way.
+- **GPU fallback.** List GPU types and tiers in the order you prefer. ogpu moves down the list on capacity errors and replaces hosts that fail a real GPU allocation.
+- **Built for agents.** One-line JSON results, classified failures with error excerpts, async `submit`/`wait`, meaningful exit codes, and a shared record of what has been tried.
 
 ## Installation
 
@@ -170,6 +184,20 @@ Settings live in `~/.ogpu/config.toml`. Secrets come from the environment, never
 ### Result cache
 
 With `cache = true` or `--cache`, a run with the same synced files, command, image, provider and GPU types returns the earlier result, and identical in-flight jobs are joined rather than run twice. Passes and failures caused by the code itself are reused. Launch errors, timeouts, hangs, out-of-memory and CUDA errors always re-run.
+
+### Querying the ledger
+
+The ledger is a plain SQLite file, so you can ask it anything:
+
+```bash
+# spend and runs per agent
+sqlite3 ~/.ogpu/ledger.db "select agent, count(*), round(sum(cost_usd), 2) from runs group by agent order by 3 desc"
+
+# failures by class
+sqlite3 ~/.ogpu/ledger.db "select failure, count(*) from runs where failure is not null group by failure"
+```
+
+`runs` has one row per job. `sessions` has one row per machine session, with its uptime and hourly price.
 
 ### Profiles
 

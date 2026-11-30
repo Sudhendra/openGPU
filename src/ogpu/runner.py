@@ -56,7 +56,7 @@ def result_line(console: Console, r: dict) -> None:
     console.print(f"{mark} [{agents.color(r['agent'])}]{r['agent']}[/] {r['track']} · exit {r['exit_code']}{fail} · "
                   f"{fmt_dur(r['wall_s'] or 0)} · ${r['cost_usd'] or 0:.3f}" + (f" · [bold]{tail}[/]" if tail else ""))
     if r.get("failure") and r.get("error") and not r.get("cached_from"):
-        console.print(Text("\n".join("  " + l for l in r["error"].splitlines()[-8:]), style="red"))
+        console.print(Text("\n".join("  " + ln for ln in r["error"].splitlines()[-8:]), style="red"))
     console.print(f"  [dim]id {r['id']} · log {r['log_path']}[/]")
 
 

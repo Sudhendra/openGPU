@@ -123,8 +123,8 @@ def test_up_replaces_pod_that_fails_gpu_check(monkeypatch):
     pod to agents — it deletes it and lands on another host."""
     from ogpu import pod as podmod
     from ogpu.providers import Machine
-    mk = lambda pid, status: Machine(id=pid, name="n", status=status, cost_per_hr=3.19, gpu="H100 NVL",
-                                     ssh_host="h", ssh_port=22)  # noqa: E731
+    def mk(pid, status):
+        return Machine(id=pid, name="n", status=status, cost_per_hr=3.19, gpu="H100 NVL", ssh_host="h", ssh_port=22)
     events = []
 
     class FakeRP:
