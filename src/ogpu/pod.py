@@ -185,11 +185,11 @@ def create_with_fallback(prov: Provider, cfg: Config, console: Console, retry_mi
 
 def parse_health(rc: int, out: str) -> tuple[bool, str]:
     """→ (usable, detail) from HEALTH_PROBE's exit code and output."""
-    lines = [l for l in out.strip().splitlines() if l.strip()]
+    lines = [ln for ln in out.strip().splitlines() if ln.strip()]
     last = lines[-1] if lines else f"exit {rc}"
     if rc == 0 and lines and (last.startswith("OK") or last.startswith("SKIP")):
         return True, last
-    hint = next((l for l in reversed(lines) if "driver" in l.lower() or "cuda" in l.lower()), last)
+    hint = next((ln for ln in reversed(lines) if "driver" in ln.lower() or "cuda" in ln.lower()), last)
     return False, hint[:300]
 
 
@@ -213,6 +213,8 @@ def gpu_health(st: State, cfg: Config) -> tuple[bool, str]:
 
 def import_pod_sessions(st: State, cfg: Config) -> None:
     """Pull session-end records the reaper wrote before stopping (the idle tail the API can't report)."""
+    if not client(cfg, st).bills_uptime:  # billed per job: a session would count its time twice
+        return
     try:
         out = ssh.run(st, cfg.private_key_path, f"cat {REMOTE_OGPU}/sessions.jsonl 2>/dev/null && "
                       f"mv {REMOTE_OGPU}/sessions.jsonl {REMOTE_OGPU}/sessions.imported.$(date +%s)", check=False).stdout
@@ -245,7 +247,7 @@ def upgrade_helpers(st: State, cfg: Config, console: Console | None = None) -> N
                       check=False).stdout
     except Exception:  # noqa: BLE001
         return
-    kv = dict(l.split("=", 1) for l in out.splitlines() if "=" in l)
+    kv = dict(ln.split("=", 1) for ln in out.splitlines() if "=" in ln)
     version, heartbeat, now = kv.get("v", "").strip(), kv.get("hb", "").strip(), kv.get("now", "").strip()
     if version != helpers_version():
         install_helpers(st, cfg)

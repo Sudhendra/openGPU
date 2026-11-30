@@ -119,7 +119,7 @@ def container_started_at():
         with open("/proc/1/stat") as f:
             ticks = int(f.read().rsplit(")", 1)[1].split()[19])
         with open("/proc/stat") as f:
-            btime = next(int(l.split()[1]) for l in f if l.startswith("btime"))
+            btime = next(int(ln.split()[1]) for ln in f if ln.startswith("btime"))
         return btime + ticks / os.sysconf("SC_CLK_TCK")
     except (OSError, ValueError, StopIteration, IndexError):
         return None
@@ -205,7 +205,8 @@ def tick(now):
         if limit > 0 and now - since >= limit:
             with open(STATE, "w") as f:
                 json.dump(state | {"stopping": True, "checked": now, "pid": os.getpid()}, f)
-            log_session_end()
+            if load_cfg().get("sessions", True):
+                log_session_end()
             stop_pod()
             return 120
     with open(STATE, "w") as f:  # `checked` doubles as the heartbeat `ogpu` checks before every job

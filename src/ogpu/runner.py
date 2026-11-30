@@ -56,7 +56,7 @@ def result_line(console: Console, r: dict) -> None:
     console.print(f"{mark} [{agents.color(r['agent'])}]{r['agent']}[/] {r['track']} · exit {r['exit_code']}{fail} · "
                   f"{fmt_dur(r['wall_s'] or 0)} · ${r['cost_usd'] or 0:.3f}" + (f" · [bold]{tail}[/]" if tail else ""))
     if r.get("failure") and r.get("error") and not r.get("cached_from"):
-        console.print(Text("\n".join("  " + l for l in r["error"].splitlines()[-8:]), style="red"))
+        console.print(Text("\n".join("  " + ln for ln in r["error"].splitlines()[-8:]), style="red"))
     console.print(f"  [dim]id {r['id']} · log {r['log_path']}[/]")
 
 
@@ -187,6 +187,17 @@ def start_serverless(pcfg: Config, jid: str, track: Path, extra: list[Path], cmd
                              timeout_s=timeout_s, detach=True)
     return {"pid": p.pid, "results": str(results), "log": str(launcher_log), "gpu": gpu,
             "rate": modal_backend.rate(gpu, *modal_backend.container(pcfg))}
+
+
+def cancelled_serverless_cost(row, now: float | None = None) -> float:
+    """What a cancelled serverless job has already billed: its containers ran from about submission until now (the
+    same conservative estimate the budget uses while it is in flight)."""
+    try:
+        rate = json.loads(row["handle"])["rate"]
+    except (TypeError, ValueError, KeyError):
+        return 0.0
+    now = time.time() if now is None else now
+    return max(0.0, now - (row["submitted"] or now)) / 3600 * rate
 
 
 def hang_policy(cfg: Config, db, track: str, cmd: str, pool: str) -> dict:
