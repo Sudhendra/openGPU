@@ -4,6 +4,11 @@
 
 `ogpu` lets several coding agents (Claude Code, Codex, OpenCode) hill-climb kernels on one shared H200 without stepping on each other's timings. Every GPU job takes an exclusive lock, identical submissions are deduplicated by content hash, and every run lands in a local SQLite cost ledger. Machines come from RunPod, Modal, a host you already have, or your own provider.
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/ogpu-dark.svg">
+  <img alt="Coding agents submit jobs to ogpu. Identical jobs are deduplicated by a content hash, GPU jobs take an exclusive lock and run one at a time on a shared H200, and every run is written to a SQLite cost ledger." src="assets/ogpu-light.svg" width="100%">
+</picture>
+
 > **Status: alpha.** Built for the Open Kernel Challenge, where agents ran 745 jobs across 21 kernel tracks on one shared H200. RunPod is the most exercised provider. Modal is newer; see [Known limitations](#known-limitations).
 
 ## Why
