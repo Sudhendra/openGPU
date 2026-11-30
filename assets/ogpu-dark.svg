@@ -1,0 +1,200 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 380" width="960" height="380" role="img" aria-labelledby="t d">
+<title id="t">ogpu: a GPU broker for fleets of coding agents</title>
+<desc id="d">Coding agents submit jobs to ogpu. Identical jobs are deduplicated by a content hash. GPU jobs take an exclusive lock and run one at a time on a shared H200 while CPU jobs run on reserved cores at low priority. Every run is written to a SQLite ledger with its cost.</desc>
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#9198a1"/></marker><marker id="ahg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#3fb950"/></marker></defs>
+<rect x="0.5" y="0.5" width="959" height="379" rx="14" fill="#0d1117" stroke="#3d444d"/>
+<text x="28" y="44" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" font-weight="600" fill="#9198a1" text-anchor="start">AGENTS</text>
+<rect x="28" y="60" width="128" height="34" rx="17" fill="#151b23" stroke="#3d444d"/>
+<text x="92" y="82" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="500" fill="#e6edf3" text-anchor="middle">Claude Code</text>
+<path d="M158 78 L222 152" stroke="#9198a1" stroke-width="1.5" fill="none" marker-end="url(#ah)"/>
+<rect x="28" y="110" width="128" height="34" rx="17" fill="#151b23" stroke="#3d444d"/>
+<text x="92" y="132" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="500" fill="#e6edf3" text-anchor="middle">Codex</text>
+<path d="M158 128 L222 152" stroke="#9198a1" stroke-width="1.5" fill="none" marker-end="url(#ah)"/>
+<rect x="28" y="160" width="128" height="34" rx="17" fill="#151b23" stroke="#3d444d"/>
+<text x="92" y="182" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="500" fill="#e6edf3" text-anchor="middle">OpenCode</text>
+<path d="M158 178 L222 158" stroke="#9198a1" stroke-width="1.5" fill="none" marker-end="url(#ah)"/>
+<rect x="28" y="210" width="128" height="34" rx="17" fill="#151b23" stroke="#3d444d" stroke-dasharray="3 3"/>
+<text x="92" y="232" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="500" fill="#9198a1" text-anchor="middle">…</text>
+<path d="M158 228 L222 158" stroke="#9198a1" stroke-width="1.5" fill="none" marker-end="url(#ah)"/>
+<rect x="228" y="28" width="404" height="252" rx="12" fill="#151b23" stroke="#3d444d"/>
+<text x="246" y="56" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="17" font-weight="700" fill="#e6edf3" text-anchor="start">ogpu</text>
+<text x="296" y="56" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#9198a1" text-anchor="start">broker on your machine + runner on the GPU host</text>
+<text x="246" y="90" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="600" fill="#4493f8" text-anchor="start">1 · content-hash dedupe</text>
+<rect x="246" y="108" width="88" height="24" rx="5" fill="#0d1117" stroke="#4493f8"/>
+<text x="290" y="124" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="400" fill="#e6edf3" text-anchor="middle">job 7c3e…</text>
+<rect x="246" y="140" width="88" height="24" rx="5" fill="#0d1117" stroke="#4493f8"/>
+<text x="290" y="156" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="400" fill="#e6edf3" text-anchor="middle">job 7c3e…</text>
+<rect x="246" y="172" width="88" height="24" rx="5" fill="#0d1117" stroke="#3d444d"/>
+<text x="290" y="188" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="400" fill="#e6edf3" text-anchor="middle">job a91f…</text>
+<path d="M338 120 C356 120 356 136 372 136 M338 152 C356 152 356 136 372 136" stroke="#4493f8" stroke-width="1.5" fill="none"/>
+<text x="378" y="132" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="10.5" font-weight="400" fill="#4493f8" text-anchor="start">identical:</text>
+<text x="378" y="145" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="10.5" font-weight="400" fill="#4493f8" text-anchor="start">run once</text>
+<text x="246" y="218" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5" font-weight="400" fill="#9198a1" text-anchor="start">key = hash(files, command,</text>
+<text x="309" y="233" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5" font-weight="400" fill="#9198a1" text-anchor="start">image, GPU type)</text>
+<text x="246" y="254" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="10.5" font-weight="400" fill="#9198a1" text-anchor="start">a finished match returns for $0</text>
+<text x="470" y="90" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="600" fill="#3fb950" text-anchor="start">2 · exclusive GPU lock</text>
+<path d="M475 116 v-4 a6 6 0 0 1 12 0 v4" stroke="#3fb950" stroke-width="2" fill="none"/>
+<rect x="470" y="116" width="22" height="16" rx="3" fill="#3fb950"/>
+<text x="500" y="118" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5" font-weight="600" fill="#e6edf3" text-anchor="start">flock</text>
+<text x="500" y="132" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5" font-weight="400" fill="#9198a1" text-anchor="start">/tmp/ogpu-gpu.lock</text>
+<rect x="470" y="150" width="32" height="26" rx="5" fill="#0d1117" stroke="#3d444d"/>
+<text x="486" y="167" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.5" font-weight="400" fill="#9198a1" text-anchor="middle">wait</text>
+<rect x="508" y="150" width="32" height="26" rx="5" fill="#0d1117" stroke="#3d444d"/>
+<text x="524" y="167" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.5" font-weight="400" fill="#9198a1" text-anchor="middle">wait</text>
+<rect x="546" y="150" width="32" height="26" rx="5" fill="#0d1117" stroke="#3d444d"/>
+<text x="562" y="167" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.5" font-weight="400" fill="#9198a1" text-anchor="middle">wait</text>
+<rect x="584" y="147" width="34" height="32" rx="6" fill="#3fb950"/>
+<text x="601" y="167" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" font-weight="700" fill="#0d1117" text-anchor="middle">run</text>
+<text x="470" y="200" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="10.5" font-weight="400" fill="#9198a1" text-anchor="start">one timed GPU job at a time</text>
+<text x="470" y="233" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="10.5" font-weight="400" fill="#9198a1" text-anchor="start">CPU jobs run beside it on</text>
+<text x="470" y="248" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="10.5" font-weight="400" fill="#9198a1" text-anchor="start">reserved cores at nice 19</text>
+<path d="M440 163 L464 163" stroke="#9198a1" stroke-width="1.5" fill="none" marker-end="url(#ah)"/>
+<path d="M620 163 L674 163" stroke="#3fb950" stroke-width="2" fill="none" marker-end="url(#ahg)"/>
+<rect x="680" y="28" width="252" height="252" rx="12" fill="#151b23" stroke="#3d444d"/>
+<text x="698" y="56" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="700" fill="#e6edf3" text-anchor="start">NVIDIA H200</text>
+<text x="698" y="74" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#9198a1" text-anchor="start">shared by every agent</text>
+<rect x="709.5" y="82" width="193" height="178" rx="6" fill="none" stroke="#3d444d"/>
+<rect x="717.5" y="90.0" width="12" height="12" rx="2" fill="#3fb950" opacity="0.55"/>
+<rect x="732.5" y="90.0" width="12" height="12" rx="2" fill="#3fb950" opacity="0.9"/>
+<rect x="747.5" y="90.0" width="12" height="12" rx="2" fill="#3fb950" opacity="0.9"/>
+<rect x="762.5" y="90.0" width="12" height="12" rx="2" fill="#3fb950" opacity="0.9"/>
+<rect x="777.5" y="90.0" width="12" height="12" rx="2" fill="#3fb950" opacity="0.9"/>
+<rect x="792.5" y="90.0" width="12" height="12" rx="2" fill="#3fb950" opacity="0.55"/>
+<rect x="807.5" y="90.0" width="12" height="12" rx="2" fill="#3fb950" opacity="0.9"/>
+<rect x="822.5" y="90.0" width="12" height="12" rx="2" fill="#3fb950" opacity="0.9"/>
+<rect x="837.5" y="90.0" width="12" height="12" rx="2" fill="#3fb950" opacity="0.9"/>
+<rect x="852.5" y="90.0" width="12" height="12" rx="2" fill="#3fb950" opacity="0.9"/>
+<rect x="867.5" y="90.0" width="12" height="12" rx="2" fill="#3fb950" opacity="0.55"/>
+<rect x="882.5" y="90.0" width="12" height="12" rx="2" fill="#3fb950" opacity="0.9"/>
+<rect x="717.5" y="105.0" width="12" height="12" rx="2" fill="#3fb950" opacity="0.9"/>
+<rect x="732.5" y="105.0" width="12" height="12" rx="2" fill="#3fb950" opacity="0.9"/>
+<rect x="747.5" y="105.0" width="12" height="12" rx="2" fill="#3fb950" opacity="0.9"/>
+<rect x="762.5" y="105.0" width="12" height="12" rx="2" fill="#3fb950" opacity="0.9"/>
+<rect x="777.5" y="105.0" width="12" height="12" rx="2" fill="#3fb950" opacity="0.55"/>
+<rect x="792.5" y="105.0" width="12" height="12" rx="2" fill="#3fb950" opacity="0.9"/>
+<rect x="807.5" y="105.0" width="12" height="12" rx="2" fill="#3fb950" opacity="0.9"/>
+<rect x="822.5" y="105.0" width="12" height="12" rx="2" fill="#3fb950" opacity="0.9"/>
+<rect x="837.5" y="105.0" width="12" height="12" rx="2" fill="#3fb950" opacity="0.9"/>
+<rect x="852.5" y="105.0" width="12" height="12" rx="2" fill="#3fb950" opacity="0.55"/>
+<rect x="867.5" y="105.0" width="12" height="12" rx="2" fill="#3fb950" opacity="0.9"/>
+<rect x="882.5" y="105.0" width="12" height="12" rx="2" fill="#3fb950" opacity="0.9"/>
+<rect x="717.5" y="120.0" width="12" height="12" rx="2" fill="#3fb950" opacity="0.9"/>
+<rect x="732.5" y="120.0" width="12" height="12" rx="2" fill="#3fb950" opacity="0.9"/>
+<rect x="747.5" y="120.0" width="12" height="12" rx="2" fill="#3fb950" opacity="0.9"/>
+<rect x="762.5" y="120.0" width="12" height="12" rx="2" fill="#3fb950" opacity="0.55"/>
+<rect x="777.5" y="120.0" width="12" height="12" rx="2" fill="#3fb950" opacity="0.9"/>
+<rect x="792.5" y="120.0" width="12" height="12" rx="2" fill="#3fb950" opacity="0.9"/>
+<rect x="807.5" y="120.0" width="12" height="12" rx="2" fill="#3fb950" opacity="0.9"/>
+<rect x="822.5" y="120.0" width="12" height="12" rx="2" fill="#3fb950" opacity="0.9"/>
+<rect x="837.5" y="120.0" width="12" height="12" rx="2" fill="#3fb950" opacity="0.55"/>
+<rect x="852.5" y="120.0" width="12" height="12" rx="2" fill="#3fb950" opacity="0.9"/>
+<rect x="867.5" y="120.0" width="12" height="12" rx="2" fill="#3fb950" opacity="0.9"/>
+<rect x="882.5" y="120.0" width="12" height="12" rx="2" fill="#3fb950" opacity="0.9"/>
+<rect x="717.5" y="135.0" width="12" height="12" rx="2" fill="#3fb950" opacity="0.9"/>
+<rect x="732.5" y="135.0" width="12" height="12" rx="2" fill="#3fb950" opacity="0.9"/>
+<rect x="747.5" y="135.0" width="12" height="12" rx="2" fill="#3fb950" opacity="0.55"/>
+<rect x="762.5" y="135.0" width="12" height="12" rx="2" fill="#3fb950" opacity="0.9"/>
+<rect x="777.5" y="135.0" width="12" height="12" rx="2" fill="#3fb950" opacity="0.9"/>
+<rect x="792.5" y="135.0" width="12" height="12" rx="2" fill="#3fb950" opacity="0.9"/>
+<rect x="807.5" y="135.0" width="12" height="12" rx="2" fill="#3fb950" opacity="0.9"/>
+<rect x="822.5" y="135.0" width="12" height="12" rx="2" fill="#3fb950" opacity="0.55"/>
+<rect x="837.5" y="135.0" width="12" height="12" rx="2" fill="#3fb950" opacity="0.9"/>
+<rect x="852.5" y="135.0" width="12" height="12" rx="2" fill="#3fb950" opacity="0.9"/>
+<rect x="867.5" y="135.0" width="12" height="12" rx="2" fill="#3fb950" opacity="0.9"/>
+<rect x="882.5" y="135.0" width="12" height="12" rx="2" fill="#3fb950" opacity="0.9"/>
+<rect x="717.5" y="150.0" width="12" height="12" rx="2" fill="#3fb950" opacity="0.9"/>
+<rect x="732.5" y="150.0" width="12" height="12" rx="2" fill="#3fb950" opacity="0.55"/>
+<rect x="747.5" y="150.0" width="12" height="12" rx="2" fill="#3fb950" opacity="0.9"/>
+<rect x="762.5" y="150.0" width="12" height="12" rx="2" fill="#3fb950" opacity="0.9"/>
+<rect x="777.5" y="150.0" width="12" height="12" rx="2" fill="#3fb950" opacity="0.9"/>
+<rect x="792.5" y="150.0" width="12" height="12" rx="2" fill="#3fb950" opacity="0.9"/>
+<rect x="807.5" y="150.0" width="12" height="12" rx="2" fill="#3fb950" opacity="0.55"/>
+<rect x="822.5" y="150.0" width="12" height="12" rx="2" fill="#3fb950" opacity="0.9"/>
+<rect x="837.5" y="150.0" width="12" height="12" rx="2" fill="#3fb950" opacity="0.9"/>
+<rect x="852.5" y="150.0" width="12" height="12" rx="2" fill="#3fb950" opacity="0.9"/>
+<rect x="867.5" y="150.0" width="12" height="12" rx="2" fill="#3fb950" opacity="0.9"/>
+<rect x="882.5" y="150.0" width="12" height="12" rx="2" fill="#3fb950" opacity="0.55"/>
+<rect x="717.5" y="165.0" width="12" height="12" rx="2" fill="#3fb950" opacity="0.55"/>
+<rect x="732.5" y="165.0" width="12" height="12" rx="2" fill="#3fb950" opacity="0.9"/>
+<rect x="747.5" y="165.0" width="12" height="12" rx="2" fill="#3fb950" opacity="0.9"/>
+<rect x="762.5" y="165.0" width="12" height="12" rx="2" fill="#3fb950" opacity="0.9"/>
+<rect x="777.5" y="165.0" width="12" height="12" rx="2" fill="#3fb950" opacity="0.9"/>
+<rect x="792.5" y="165.0" width="12" height="12" rx="2" fill="#3fb950" opacity="0.55"/>
+<rect x="807.5" y="165.0" width="12" height="12" rx="2" fill="#3fb950" opacity="0.9"/>
+<rect x="822.5" y="165.0" width="12" height="12" rx="2" fill="#3fb950" opacity="0.9"/>
+<rect x="837.5" y="165.0" width="12" height="12" rx="2" fill="#3fb950" opacity="0.9"/>
+<rect x="852.5" y="165.0" width="12" height="12" rx="2" fill="#3fb950" opacity="0.9"/>
+<rect x="867.5" y="165.0" width="12" height="12" rx="2" fill="#3fb950" opacity="0.55"/>
+<rect x="882.5" y="165.0" width="12" height="12" rx="2" fill="#3fb950" opacity="0.9"/>
+<rect x="717.5" y="180.0" width="12" height="12" rx="2" fill="#3fb950" opacity="0.9"/>
+<rect x="732.5" y="180.0" width="12" height="12" rx="2" fill="#3fb950" opacity="0.9"/>
+<rect x="747.5" y="180.0" width="12" height="12" rx="2" fill="#3fb950" opacity="0.9"/>
+<rect x="762.5" y="180.0" width="12" height="12" rx="2" fill="#3fb950" opacity="0.9"/>
+<rect x="777.5" y="180.0" width="12" height="12" rx="2" fill="#3fb950" opacity="0.55"/>
+<rect x="792.5" y="180.0" width="12" height="12" rx="2" fill="#3fb950" opacity="0.9"/>
+<rect x="807.5" y="180.0" width="12" height="12" rx="2" fill="#3fb950" opacity="0.9"/>
+<rect x="822.5" y="180.0" width="12" height="12" rx="2" fill="#3fb950" opacity="0.9"/>
+<rect x="837.5" y="180.0" width="12" height="12" rx="2" fill="#3fb950" opacity="0.9"/>
+<rect x="852.5" y="180.0" width="12" height="12" rx="2" fill="#3fb950" opacity="0.55"/>
+<rect x="867.5" y="180.0" width="12" height="12" rx="2" fill="#3fb950" opacity="0.9"/>
+<rect x="882.5" y="180.0" width="12" height="12" rx="2" fill="#3fb950" opacity="0.9"/>
+<rect x="717.5" y="195.0" width="12" height="12" rx="2" fill="#3fb950" opacity="0.9"/>
+<rect x="732.5" y="195.0" width="12" height="12" rx="2" fill="#3fb950" opacity="0.9"/>
+<rect x="747.5" y="195.0" width="12" height="12" rx="2" fill="#3fb950" opacity="0.9"/>
+<rect x="762.5" y="195.0" width="12" height="12" rx="2" fill="#3fb950" opacity="0.55"/>
+<rect x="777.5" y="195.0" width="12" height="12" rx="2" fill="#3fb950" opacity="0.9"/>
+<rect x="792.5" y="195.0" width="12" height="12" rx="2" fill="#3fb950" opacity="0.9"/>
+<rect x="807.5" y="195.0" width="12" height="12" rx="2" fill="#3fb950" opacity="0.9"/>
+<rect x="822.5" y="195.0" width="12" height="12" rx="2" fill="#3fb950" opacity="0.9"/>
+<rect x="837.5" y="195.0" width="12" height="12" rx="2" fill="#3fb950" opacity="0.55"/>
+<rect x="852.5" y="195.0" width="12" height="12" rx="2" fill="#3fb950" opacity="0.9"/>
+<rect x="867.5" y="195.0" width="12" height="12" rx="2" fill="#3fb950" opacity="0.9"/>
+<rect x="882.5" y="195.0" width="12" height="12" rx="2" fill="#3fb950" opacity="0.9"/>
+<rect x="717.5" y="210.0" width="12" height="12" rx="2" fill="#3fb950" opacity="0.9"/>
+<rect x="732.5" y="210.0" width="12" height="12" rx="2" fill="#3fb950" opacity="0.9"/>
+<rect x="747.5" y="210.0" width="12" height="12" rx="2" fill="#3fb950" opacity="0.55"/>
+<rect x="762.5" y="210.0" width="12" height="12" rx="2" fill="#3fb950" opacity="0.9"/>
+<rect x="777.5" y="210.0" width="12" height="12" rx="2" fill="#3fb950" opacity="0.9"/>
+<rect x="792.5" y="210.0" width="12" height="12" rx="2" fill="#3fb950" opacity="0.9"/>
+<rect x="807.5" y="210.0" width="12" height="12" rx="2" fill="#3fb950" opacity="0.9"/>
+<rect x="822.5" y="210.0" width="12" height="12" rx="2" fill="#3fb950" opacity="0.55"/>
+<rect x="837.5" y="210.0" width="12" height="12" rx="2" fill="#3fb950" opacity="0.9"/>
+<rect x="852.5" y="210.0" width="12" height="12" rx="2" fill="#3fb950" opacity="0.9"/>
+<rect x="867.5" y="210.0" width="12" height="12" rx="2" fill="#3fb950" opacity="0.9"/>
+<rect x="882.5" y="210.0" width="12" height="12" rx="2" fill="#3fb950" opacity="0.9"/>
+<rect x="717.5" y="225.0" width="12" height="12" rx="2" fill="#3fb950" opacity="0.9"/>
+<rect x="732.5" y="225.0" width="12" height="12" rx="2" fill="#3fb950" opacity="0.55"/>
+<rect x="747.5" y="225.0" width="12" height="12" rx="2" fill="#3fb950" opacity="0.9"/>
+<rect x="762.5" y="225.0" width="12" height="12" rx="2" fill="#3fb950" opacity="0.9"/>
+<rect x="777.5" y="225.0" width="12" height="12" rx="2" fill="#3fb950" opacity="0.9"/>
+<rect x="792.5" y="225.0" width="12" height="12" rx="2" fill="#3fb950" opacity="0.9"/>
+<rect x="807.5" y="225.0" width="12" height="12" rx="2" fill="#3fb950" opacity="0.55"/>
+<rect x="822.5" y="225.0" width="12" height="12" rx="2" fill="#3fb950" opacity="0.9"/>
+<rect x="837.5" y="225.0" width="12" height="12" rx="2" fill="#3fb950" opacity="0.9"/>
+<rect x="852.5" y="225.0" width="12" height="12" rx="2" fill="#3fb950" opacity="0.9"/>
+<rect x="867.5" y="225.0" width="12" height="12" rx="2" fill="#3fb950" opacity="0.9"/>
+<rect x="882.5" y="225.0" width="12" height="12" rx="2" fill="#3fb950" opacity="0.55"/>
+<rect x="717.5" y="240.0" width="12" height="12" rx="2" fill="#3fb950" opacity="0.55"/>
+<rect x="732.5" y="240.0" width="12" height="12" rx="2" fill="#3fb950" opacity="0.9"/>
+<rect x="747.5" y="240.0" width="12" height="12" rx="2" fill="#3fb950" opacity="0.9"/>
+<rect x="762.5" y="240.0" width="12" height="12" rx="2" fill="#3fb950" opacity="0.9"/>
+<rect x="777.5" y="240.0" width="12" height="12" rx="2" fill="#3fb950" opacity="0.9"/>
+<rect x="792.5" y="240.0" width="12" height="12" rx="2" fill="#3fb950" opacity="0.55"/>
+<rect x="807.5" y="240.0" width="12" height="12" rx="2" fill="#3fb950" opacity="0.9"/>
+<rect x="822.5" y="240.0" width="12" height="12" rx="2" fill="#3fb950" opacity="0.9"/>
+<rect x="837.5" y="240.0" width="12" height="12" rx="2" fill="#3fb950" opacity="0.9"/>
+<rect x="852.5" y="240.0" width="12" height="12" rx="2" fill="#3fb950" opacity="0.9"/>
+<rect x="867.5" y="240.0" width="12" height="12" rx="2" fill="#3fb950" opacity="0.55"/>
+<rect x="882.5" y="240.0" width="12" height="12" rx="2" fill="#3fb950" opacity="0.9"/>
+<text x="806.0" y="280" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="10.5" font-weight="400" fill="#9198a1" text-anchor="middle">132 SMs · 141 GB HBM3e · 4.8 TB/s</text>
+<path d="M806.0 282 L806.0 304" stroke="#9198a1" stroke-width="1.5" fill="none" stroke-dasharray="4 4" marker-end="url(#ah)"/>
+<path d="M430 282 L430 304" stroke="#9198a1" stroke-width="1.5" fill="none" stroke-dasharray="4 4" marker-end="url(#ah)"/>
+<rect x="228" y="306" width="704" height="52" rx="10" fill="#151b23" stroke="#3d444d"/>
+<path d="M252 320 v20 a12 4 0 0 0 24 0 v-20" fill="#0d1117" stroke="#d29922" stroke-width="1.5"/>
+<ellipse cx="264" cy="320" rx="12" ry="4" fill="#0d1117" stroke="#d29922" stroke-width="1.5"/>
+<text x="290" y="328" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="600" fill="#d29922" text-anchor="start">3 · SQLite cost ledger</text>
+<text x="290" y="346" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5" font-weight="400" fill="#9198a1" text-anchor="start">~/.ogpu/ledger.db</text>
+<text x="446" y="337" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5" font-weight="400" fill="#e6edf3" text-anchor="start">every run: agent · command · status · failure · wall_s · cost_usd · metrics</text>
+<text x="28" y="276" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="10.5" font-weight="400" fill="#9198a1" text-anchor="start">results come back as</text>
+<text x="28" y="292" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="10.5" font-weight="400" fill="#9198a1" text-anchor="start">one JSON line each</text>
+</svg>
